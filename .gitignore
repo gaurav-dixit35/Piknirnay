@@ -1,7 +1,16 @@
 node_modules
 dist
+.next
+.next-dev
+out
+playwright-report
+test-results
 .vercel
 .env*
+!.env.example
 *.log
 *.tsbuildinfo
+.venv
+__pycache__
+*.py[cod]
 

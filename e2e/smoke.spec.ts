@@ -1,0 +1,131 @@
+import { expect, test } from '@playwright/test';
+
+const routes = [
+  '/', '/how-it-works', '/language', '/welcome',
+  '/farmer/dashboard', '/farmer/farm-profile', '/farmer/advisory/setup', '/farmer/advisory/results',
+  '/farmer/advisory/compare', '/farmer/advisory/why/soybean', '/farmer/sowing-calendar', '/farmer/mandi',
+  '/farmer/fertilizer', '/farmer/weather', '/farmer/expert', '/farmer/history', '/farmer/settings',
+  '/expert/dashboard', '/expert/cases', '/expert/crop-rules',
+  '/admin/dashboard', '/admin/users', '/admin/crops', '/admin/data-sources', '/admin/data-freshness',
+  '/admin/models', '/admin/expert-cases', '/admin/audit-logs',
+];
+
+test('production routes return a page without browser errors or blank content', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  for (const route of routes) {
+    const response = await page.goto(route);
+    expect(response?.status(), route).toBe(200);
+    await expect(page.locator('h1').first(), route).toBeVisible();
+  }
+  expect(pageErrors).toEqual([]);
+});
+
+test('application language switches the shared navigation for Marathi, Hindi and English', async ({ page }) => {
+  await page.goto('/farmer/dashboard');
+  const language = page.getByRole('combobox', { name: 'Language' });
+  for (const [locale, label] of [['mr', 'खत'], ['hi', 'उर्वरक'], ['en', 'Fertilizer']]) {
+    await language.selectOption(locale);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByRole('link', { name: label, exact: true })).toBeVisible();
+  }
+  await page.goto('/farmer/fertilizer');
+  for (const [locale, heading] of [['mr', 'खतांची मूलभूत माहिती'], ['hi', 'उर्वरक की मूल बातें'], ['en', 'Fertilizer basics']]) {
+    await language.selectOption(locale);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  }
+});
+
+test('key layouts do not overflow at target phone, tablet and desktop widths', async ({ page }) => {
+  for (const width of [360, 390, 412, 768, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const route of ['/', '/farmer/dashboard', '/farmer/mandi', '/farmer/fertilizer', '/admin/dashboard']) {
+      await page.goto(route);
+      await expect(page.locator('h1').first()).toBeVisible();
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        layout: (() => { const el=document.querySelector('.admin-layout') as HTMLElement|null; const p=el?.parentElement; return {rect:el?.getBoundingClientRect().toJSON(), style:el?{width:getComputedStyle(el).width,margin:getComputedStyle(el).margin,grid:getComputedStyle(el).gridTemplateColumns}:null,parent:p?.getBoundingClientRect().toJSON(),parentWidth:p&&getComputedStyle(p).width}; })(),
+        offenders: Array.from(document.querySelectorAll('body *')).map(element => {
+          const rect = element.getBoundingClientRect();
+          return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', right: Math.round(rect.right), width: Math.round(rect.width) };
+        }).filter(item => item.right > document.documentElement.clientWidth + 1).slice(0, 6),
+      }));
+      if (Math.max(dimensions.document, dimensions.body) > dimensions.viewport + 1) console.log(`${route} at ${width}px overflow`, dimensions);
+      expect(Math.max(dimensions.document, dimensions.body), `${route} at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  }
+});
+
+test('production service worker returns the offline fallback when navigation loses network', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('[data-testid="pwa-status-ready"]')?.getAttribute('data-ready') === 'true');
+  await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) throw new Error('Service workers unavailable');
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 10_000 });
+  await context.setOffline(true);
+  await expect(page.getByRole('status')).toContainText('You are offline');
+  await page.goto('/farmer/dashboard');
+  await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('install prompt UI responds to the browser install event', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('[data-testid="pwa-status-ready"]')?.getAttribute('data-ready') === 'true');
+  const eventStatus = await page.evaluate(() => {
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => undefined,
+      userChoice: Promise.resolve({ outcome: 'accepted' as const }),
+    });
+    window.dispatchEvent(event);
+    return { prevented: event.defaultPrevented, ready: document.querySelector('[data-testid="pwa-status-ready"]')?.getAttribute('data-ready') };
+  });
+  expect(eventStatus).toEqual({ prevented: true, ready: 'true' });
+  const install = page.getByRole('button', { name: 'Install PikNirnay' });
+  await expect(install).toBeVisible();
+  await install.click();
+  await expect(install).toBeHidden();
+});
+
+test('demo disclosures, notifications and admin chart filters explain their local behavior', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  await page.goto('/farmer/dashboard');
+  await page.getByRole('button', { name: 'About this sample' }).click();
+  await expect(page.getByRole('dialog')).toContainText('not live forecasts');
+  await page.getByRole('button', { name: 'Close' }).last().click();
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await expect(page.getByRole('dialog')).toContainText('A live notification service is not connected.');
+  await page.getByRole('button', { name: 'Close' }).last().click();
+
+  await page.goto('/admin/dashboard');
+  const period = page.getByTestId('admin-chart-period');
+  await period.selectOption({ label: 'Last 7 days' });
+  await expect(page.getByTestId('admin-chart-window')).toHaveText('Showing 1 sample week · Last 7 days');
+  await period.selectOption({ label: 'This season' });
+  await expect(page.getByTestId('admin-chart-window')).toHaveText('Showing 6 sample weeks · This season');
+});
+
+test('accessibility preferences persist and control text size and read-aloud actions', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('pn-lang') === null) localStorage.setItem('pn-lang', JSON.stringify('en'));
+    if (localStorage.getItem('pn-voice') === null) localStorage.setItem('pn-voice', 'true');
+    if (localStorage.getItem('pn-large-text') === null) localStorage.setItem('pn-large-text', 'false');
+  });
+  await page.goto('/farmer/settings');
+  await page.getByRole('switch', { name: 'Larger text' }).click();
+  await expect(page.locator('html')).toHaveClass(/large-text/);
+  await page.getByRole('switch', { name: 'Voice prompts' }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('pn-voice'))).toBe('false');
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/large-text/);
+  await expect(page.getByRole('switch', { name: 'Voice prompts' })).toHaveAttribute('aria-checked', 'false');
+  await page.goto('/farmer/mandi');
+  await expect(page.getByTestId('price-speak')).toHaveCount(0);
+});
