@@ -14,7 +14,7 @@ Audit basis: `src/App.tsx` and connected screen components. Status describes the
 | S3 | OTP / guest | Request/verify OTP or enter guest mode | No OTP; guest route redirect | MISSING | Backend identity and rate limits |
 | S4 | Profile fields / save | Save farm inputs, unit conversion | Validated and saved through Zod/Dexie facade plus current localStorage flow; load restores IndexedDB profile | PARTIAL | Add pictures, village search/GPS, offline edge-state tests |
 | S5 | Season/risk choices | Choose season/risk and continue | State changes; Continue adds sample ID and navigates | PARTIAL | Auto-detect, correct mappings, profile-driven inputs |
-| S6 | Crop select hearts / Why / Compare | Select up to two; explain or compare | Local selection and navigation work | PARTIAL | API-backed results, voice, risk wording, provenance, abstention |
+| S6 | Crop select hearts / Why / Compare | Select up to two; explain or compare | Example cards remain selectable; facade now returns an explicit abstention and UI says farm-specific recommendations are unavailable | PARTIAL | Connect only after reviewed crop rules and licensed local data exist; replace static explanations |
 | S7 | Crop chips / back | Compare any two candidates | Local list selection works | PARTIAL | Correct empty/invalid selection and API data |
 | S8 | Why this | Show computed reasons/provenance/counterfactuals | Static text and fixed profile values | STUB/FAKE | Use vetted templates and engine outputs |
 | S9 | Week/calendar/weather link | Show recommendation timing and weather | Static season weeks; direct `location.href` | STUB/FAKE | Engine/API dates, accessible route navigation, forecasts |

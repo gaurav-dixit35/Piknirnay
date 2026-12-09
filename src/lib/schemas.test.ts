@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FarmProfileSchema } from './schemas';
-import { getPrices, listCrops, listFertilizerTopics } from './api';
+import { getAdvice, getPrices, listCrops, listFertilizerTopics } from './api';
 
 describe('FarmProfileSchema', () => {
   it('accepts boundary areas and pH values', () => {
@@ -14,6 +14,12 @@ describe('FarmProfileSchema', () => {
 });
 
 describe('local data facade', () => {
+  it('returns an explicit abstention until crop rules and local sources are reviewed', async () => {
+    const result = await getAdvice({ profile: { area: 2, unit: 'acres' }, season: 'Kharif', risk: 'Balanced', locale: 'mr' });
+    expect(result.status).toBe('abstain');
+    expect(result.recommendations).toHaveLength(0);
+    expect(result.reason).toBe('reviewed_rules_and_sources_unavailable');
+  });
   it('labels crop catalogue records as demo data with a source', async () => {
     const result = await listCrops('mr', 'Kharif');
     expect(result.demo).toBe(true);

@@ -13,6 +13,7 @@ test('guest season planning reaches sample results', async ({ page }) => {
 });
 
 test('market filters are reflected in URL and honest empty state', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
   await page.goto('/farmer/mandi?crop=soybean&market=Pune&period=12%20months');
   await expect(page.getByTestId('price-chart')).toBeVisible();
   await page.getByTestId('price-table-toggle').click();

@@ -14,7 +14,14 @@ export async function listCrops(locale: Locale, season?: string) {
   return { data: rows, source: 'Local demonstration catalogue', retrieved_at: now(), demo: true } satisfies DataEnvelope<typeof rows>;
 }
 export async function getAdvice(_input: { profile: FarmProfileRecord; season: string; risk: string; locale: Locale }) {
-  throw new Error('Advice engine is not implemented yet. No recommendation was generated.');
+  return {
+    status: 'abstain' as const,
+    recommendations: [] as never[],
+    reason: 'reviewed_rules_and_sources_unavailable' as const,
+    source: 'No agronomist-reviewed crop rules or licensed local data are configured.',
+    retrieved_at: now(),
+    demo: true as const,
+  };
 }
 export async function getPrices(input: { cropId: string; market: string; period?: '6 months' | '12 months' }) {
   const query = PriceQuerySchema.parse(input);

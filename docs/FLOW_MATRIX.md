@@ -17,6 +17,10 @@ The currently available UI supports only the demonstration flow. Numeric profile
 | Demo and notification controls | Explain sample figures and honestly show that live notifications are not connected | `e2e/smoke.spec.ts` |
 | Admin chart period | Sample chart changes to one, four or six weeks for the selected interval | `e2e/smoke.spec.ts` |
 | Accessibility preferences | Larger text and voice preference persist across reload; voice-off hides read-aloud controls | `e2e/smoke.spec.ts` |
+| Keyboard season planning | Select Rabi and continue to the explicit advice abstention state with Space/Enter | `e2e/keyboard.spec.ts` |
+| Keyboard Mandi controls | Change market and reset filters with keyboard; URL and chart state update | `e2e/keyboard.spec.ts` |
+| Advice availability | Facade returns zero recommendations and a reason until reviewed rules/data exist | `src/lib/schemas.test.ts`, `e2e/keyboard.spec.ts` |
+| Worker message contract | Caller-supplied simulation input returns its result and terminates the worker through the typed client | `src/engine/__tests__/engine.test.ts` (injected fake worker) |
 | WCAG automated scan | Representative public/farmer/expert/admin pages, themes and locales have no axe WCAG 2.1 A/AA violations | `e2e/accessibility.spec.ts` |
 | Farm size | 1–400 guntha equivalent; invalid/excessive inputs rejected | `src/lib/schemas.test.ts` |
 | pH | 3.5–10 accepted; outside range rejected | `src/lib/schemas.test.ts` |

@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { confidenceScore, scoreSuitability, simulateNetReturns, trapezoidMembership, validateFarm } from '../index';
+import { confidenceScore, scoreSuitability, simulateNetReturns, simulateRiskInWorker, trapezoidMembership, validateFarm, type SimulationWorker } from '../index';
 import { goldenScenarios } from './golden/scenarios';
 
 describe('engine primitives', () => {
+  it('round-trips caller-supplied simulation inputs through the worker protocol and terminates', async () => {
+    const input = { yield: { mean: 2, standardDeviation: 0.2 }, price: { mean: 30, standardDeviation: 3 }, cost: { mean: 20, standardDeviation: 2 }, yieldPriceCorrelation: 0.2, seed: 17, draws: 100 };
+    let terminated = false;
+    const fakeWorker: SimulationWorker = {
+      onmessage: null,
+      onerror: null,
+      postMessage(message) {
+        queueMicrotask(() => this.onmessage?.({ data: { ok: true, result: simulateNetReturns(message) } } as MessageEvent));
+      },
+      terminate() { terminated = true; },
+    };
+    await expect(simulateRiskInWorker(input, () => fakeWorker)).resolves.toEqual(simulateNetReturns(input));
+    expect(terminated).toBe(true);
+  });
   it('calculates trapezoid membership and rejects invalid breakpoints', () => {
     expect(trapezoidMembership(5, [0, 2, 8, 10])).toBe(1);
     expect(trapezoidMembership(1, [0, 2, 8, 10])).toBe(0.5);

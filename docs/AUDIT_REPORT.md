@@ -221,7 +221,7 @@ This follow-up traces the current implementation after phases 1–7 slices. It s
 
 The production smoke run caught and fixed a 360px horizontal overflow on `/admin/dashboard`. Axe checks caught and led to fixes for missing accessible names, button types, contrast and modal/table interaction semantics. The tests are Chromium/local-production checks; there is no deployed preview or actual Android/iOS install/offline result.
 
-The locale test covers shared navigation labels, document language, and localized demo/offline messages. It does not demonstrate complete translation. Large parts of the app remain hard-coded English; the 50 extracted Marathi/Hindi values and fertilizer text have no native-speaker review. The UI does not call the crop-advice engine, the worker is not instantiated, market/weather data are not live, expert cases are local drafts, and auth/role protection is absent. These are incomplete product/data flows, not verified network failures. Phase 8 and release sign-off remain pending.
+The locale test covers shared navigation labels, document language, localized demo/offline messages, fertilizer title, and Mandi controls. It does not demonstrate complete translation. Large parts of the app remain hard-coded English; the 72 extracted Marathi/Hindi values and fertilizer text have no native-speaker review. The advice screen calls the facade and receives an explicit abstention, but it does not run the suitability/risk engine; a worker client wrapper is unit-tested with a fake worker but is not instantiated by the UI. Market/weather data are not live, expert cases are local drafts, and auth/role protection is absent. These are incomplete product/data flows, not verified network failures. Phase 8 and release sign-off remain pending.
 
 ### Additional local cleanup (2026-12-09)
 
@@ -230,4 +230,6 @@ The locale test covers shared navigation labels, document language, and localize
 - Fixed the fertilizer page locale listener to parse the app's stored locale format and react to same-tab language changes. Smoke coverage now checks the fertilizer page in all three locales.
 - Removed unused environment-variable placeholders that were not wired to an integration; README now says the current demo consumes no env vars.
 - Upgraded to Next.js 15.5.29, React Router 7.18.7, Zod 4.6.7 and PostCSS 8.5.34. `npm audit` now reports zero vulnerabilities.
-- Re-ran production build, 10 unit tests, 6 Playwright E2E tests (including axe), and 7 production smoke tests. They passed. TypeScript and 50-key locale parity passed. Biome exits 0 with 292 warnings still present.
+- The advice facade now returns a typed abstention until vetted agronomy rules and local sources exist; the result screen renders that status in the selected locale. A worker client wrapper is tested with an injected fake worker; the UI does not use it for advice.
+- Mandi controls and the not-available advice message are translated in mr/hi/en. Added keyboard-driven flows for season selection, advice continuation, Mandi filtering and reset.
+- Latest checks: production build PASS, 12 unit tests PASS, 5 targeted Playwright flows PASS, 7 production smoke tests PASS, typecheck/i18n parity PASS (72 keys), and `npm audit` reports 0 vulnerabilities. Biome exits 0 with 292 warnings.

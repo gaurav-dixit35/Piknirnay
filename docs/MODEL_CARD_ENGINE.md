@@ -1,6 +1,6 @@
 # Engine module card (initial pure-function primitives)
 
-Version: 0.1.0. These generic primitives are not agricultural recommendations and are not connected to the UI.
+Version: 0.1.0. These generic primitives are not agricultural recommendations. A typed worker client and message round-trip test exist; advice UI intentionally abstains and does not run the simulator without source-backed inputs.
 
 | Module | Implemented behavior | Data / limitation |
 |---|---|---|

@@ -34,6 +34,12 @@ test('application language switches the shared navigation for Marathi, Hindi and
     await language.selectOption(locale);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
   }
+  await page.goto('/farmer/mandi');
+  for (const [locale, heading, cropLabel] of [['mr', 'बाजारभाव', 'पीक'], ['hi', 'मंडी भाव', 'फ़सल'], ['en', 'Market prices', 'Crop']]) {
+    await language.selectOption(locale);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: cropLabel })).toBeVisible();
+  }
 });
 
 test('key layouts do not overflow at target phone, tablet and desktop widths', async ({ page }) => {
