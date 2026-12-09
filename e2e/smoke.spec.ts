@@ -23,7 +23,7 @@ test('production routes return a page without browser errors or blank content', 
 
 test('application language switches the shared navigation for Marathi, Hindi and English', async ({ page }) => {
   await page.goto('/farmer/dashboard');
-  const language = page.getByRole('combobox', { name: 'Language' });
+  const language = page.locator('select.lang-select');
   for (const [locale, label] of [['mr', 'खत'], ['hi', 'उर्वरक'], ['en', 'Fertilizer']]) {
     await language.selectOption(locale);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -39,6 +39,30 @@ test('application language switches the shared navigation for Marathi, Hindi and
     await language.selectOption(locale);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     await expect(page.getByRole('combobox', { name: cropLabel })).toBeVisible();
+  }
+});
+
+test('Marathi and Hindi translations apply to headings across farmer screens', async ({ page }) => {
+  await page.goto('/farmer/advisory/setup');
+  const language = page.locator('select.lang-select');
+  const translatedScreens = [
+    { route: '/farmer/advisory/setup', mr: 'तुमच्या हंगामाचे नियोजन करूया', hi: 'अपने मौसम की योजना बनाएँ' },
+    { route: '/farmer/advisory/results', mr: 'तुमची पीक यादी', hi: 'आपकी फ़सल सूची' },
+    { route: '/farmer/sowing-calendar', mr: 'पेरणी दिनदर्शिका', hi: 'बुवाई कैलेंडर' },
+    { route: '/farmer/weather', mr: 'हवामान', hi: 'मौसम' },
+    { route: '/farmer/expert', mr: 'तज्ञांना विचारा', hi: 'विशेषज्ञ से पूछें' },
+    { route: '/farmer/settings', mr: 'सेटिंग्ज', hi: 'सेटिंग्स' },
+  ];
+  for (const locale of ['mr', 'hi'] as const) {
+    await language.selectOption(locale);
+    for (const screen of translatedScreens) {
+      await page.goto(screen.route);
+      await expect(page.getByRole('heading', { level: 1, name: screen[locale] }), `${locale} ${screen.route}`).toBeVisible();
+    }
+    await page.goto('/farmer/expert');
+    await expect(page.getByPlaceholder(locale === 'mr' ? 'उदाहरण: माझी २ एकर जिरायती जमीन आहे. या खरीप हंगामात कोणती पिके विचारात घ्यावीत?' : 'उदाहरण: मेरे पास २ एकड़ वर्षा आधारित ज़मीन है। इस खरीफ़ में कौन सी फ़सलें देखूँ?')).toBeVisible();
+    await page.goto('/expert/cases');
+    await expect(page.getByRole('combobox', { name: locale === 'mr' ? 'प्रकरणे गाळा' : 'मामले छाँटें' })).toBeVisible();
   }
 });
 
@@ -98,6 +122,26 @@ test('install prompt UI responds to the browser install event', async ({ page })
   await expect(install).toBeVisible();
   await install.click();
   await expect(install).toBeHidden();
+});
+
+test('install prompt can be dismissed and stays hidden after later install events', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('[data-testid="pwa-status-ready"]')?.getAttribute('data-ready') === 'true');
+  const dispatchInstallEvent = () => page.evaluate(() => {
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => undefined,
+      userChoice: Promise.resolve({ outcome: 'dismissed' as const }),
+    });
+    window.dispatchEvent(event);
+  });
+  await dispatchInstallEvent();
+  await page.getByRole('button', { name: 'Dismiss install prompt' }).click();
+  await expect(page.getByRole('button', { name: 'Install PikNirnay' })).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('[data-testid="pwa-status-ready"]')?.getAttribute('data-ready') === 'true');
+  await dispatchInstallEvent();
+  await expect(page.getByRole('button', { name: 'Install PikNirnay' })).toBeHidden();
 });
 
 test('demo disclosures, notifications and admin chart filters explain their local behavior', async ({ page }) => {

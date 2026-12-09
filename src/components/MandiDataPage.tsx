@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { CircleHelp, RotateCcw, Volume2 } from 'lucide-react';
 import { getPrices, saveFilterState } from '../lib/api';
 import { crops } from '../data/crops';
+import { LocalizedText } from '../i18n/locale';
 
 type Period = '6 months' | '12 months';
 const defaults = { crop: 'soybean', market: 'Pune', period: '12 months' as Period };
@@ -49,7 +50,7 @@ export default function MandiDataPage({ tr, season }: any) {
       <button type="button" className="btn btn-outline" data-testid="price-filter-reset" onClick={() => { setParams({ crop: defaults.crop, market: defaults.market, period: defaults.period }, { replace: true }); }}><RotateCcw size={14}/>{tr.resetFilters}</button>
     </div>
     {error && <div className="empty-state" role="alert">{error}</div>}
-    {result?.demo && <div className="tag amber">DEMO DATA · {result.source} · Snapshot {new Date(result.retrieved_at).toLocaleDateString()}</div>}
+    {result?.demo && <div className="tag amber">{<LocalizedText source={"DEMO DATA · "} />}{result.source}{<LocalizedText source={" · Snapshot "} />}{new Date(result.retrieved_at).toLocaleDateString()}</div>}
     {result && !result.data.length && !error && <div className="empty-state" data-testid="price-empty">{tr.priceNoData}</div>}
     {result && result.data.length > 0 && <>
       <section className="panel chart-panel" aria-label={takeaway}>

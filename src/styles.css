@@ -56,7 +56,11 @@ html[data-theme="night"] .admin-nav-link.current{background:#2f4634;color:#c1e0b
 .pwa-status{position:sticky;top:env(safe-area-inset-top);z-index:120;display:flex;justify-content:center;align-items:center;gap:12px;min-height:42px;padding:7px 16px;background:#fff4d9;color:#4f3c17;border-bottom:1px solid #e6d3a4;font-size:14px;text-align:center}
 .pwa-status>span,.pwa-status>button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .pwa-status>button{min-height:44px;padding:0 14px;border:1px solid #72551c;border-radius:8px;background:#fff;color:#382a10;font-weight:700}
+.pwa-install-actions{display:inline-flex;align-items:center;gap:8px}
+.pwa-status>.pwa-install-actions>button{min-height:44px;padding:0 14px;border:1px solid #72551c;border-radius:8px;background:#fff;color:#382a10;font-weight:700}
+.pwa-status>.pwa-install-actions>.pwa-dismiss{width:44px;padding:0;border-color:transparent;background:transparent}
 html[data-theme="night"] .pwa-status{background:#493e28;color:#f0d395;border-color:#75613a}
 html[data-theme="night"] .pwa-status>button{background:#27312b;color:#f0d395;border-color:#aa8f50}
+html[data-theme="night"] .pwa-status>.pwa-install-actions>button{background:#27312b;color:#f0d395;border-color:#aa8f50}
 
 html.large-text .app-shell :is(p,li,label,small,.nav-link,.btn,.tag,.stat-card,.forecast-day){font-size:1.15em}html.large-text .app-shell :is(h1,h2,h3){line-height:1.3}
