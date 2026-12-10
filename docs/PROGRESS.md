@@ -104,3 +104,96 @@
 - Added keyboard-driven Playwright flows for season selection, advice continuation, and market filter/reset.
 - Latest verification: `npm run build` PASS; `npm run test` PASS (12); targeted Playwright flows PASS (5 tests); `npm run test:smoke` PASS (7 production tests); `npm run typecheck` PASS; `npm run i18n:check` PASS (72 keys); `npm audit` PASS (0 vulnerabilities). Lint exits 0 with 292 warnings.
 - This completes the local Phase 7 checks implemented here, not release sign-off: no Vercel preview or real-device install/offline validation was available. Translation coverage is still partial and all Marathi/Hindi copy needs native-speaker review. Phase 8 preview validation remains pending, and earlier phases still have the product/data/auth gaps recorded in the audit.
+
+## Phase 0 — client fixes scope (2026-12-10)
+
+- Re-audited the price graph, calendar, API facade/database, fertilizer topic catalogue, and Vercel/backend documentation against the new client request.
+- Added `docs/PHASE_0_SCOPE.md`: current implementation gaps, proposed backend/data choices, price/calendar/fertilizer contracts, acceptance criteria, next six implementation phases, and client decisions needed to leave Phase 0.
+- Confirmed existing graph is a single illustrative soybean/Pune series; calendar hardcodes soybean and fixed season weeks; the backend is local IndexedDB/localStorage with no real identity or remote endpoints; fertilizer contains four multilingual draft topics.
+- Checked primary source documentation for the OGD/AGMARKNET price catalogue, IMD API/access notes, Vercel Route Handlers, and Supabase auth options. Source access/terms, selected geography, vendor approval, credentials, and reviewer sign-off remain pending.
+- Phase 0 analysis/design artifact is complete. On the user's instruction to proceed, Phase 1 uses the proposed Vercel Route Handler + Supabase Postgres/Auth implementation basis. The actual Supabase project, region, credentials, source/data decisions, and reviewer sign-offs remain pending.
+
+## Phase 1 — Supabase backend foundation (2026-12-11)
+
+- Added the Supabase JS client, typed browser/server connection helpers, bearer-token verification, same-origin API request helper, structured safe errors, JSON content/body-size validation, and API route handlers for readiness, current user/roles, farm profile, and expert cases with idempotency.
+- Added a Postgres migration for profiles, roles, cases, audit events, market observations, sowing windows, and fertilizer topics. RLS and explicit grants are applied to every public table. New accounts default to farmer; role changes cannot be made by users through the API. Expert cases are visible only to their farmer, assigned expert, or admins. Published data reads are limited to published/reviewed records. Case submission has UUID idempotency and a database-enforced starter limit of 10 per farmer per hour. No seeds or fake live data were added.
+- Added `.env.example`, `docs/BACKEND_SETUP.md`, and updated API/architecture/README documentation. `/api/v1/health` checks the database RPC and returns not-configured/not-ready until a real Supabase project has the migration and environment values.
+- TypeScript check and production build: PASS. No live cloud connection was possible because the project URL/key and client-owned Supabase account are not present. Current UI remains on its local adapters until the later workflow-wiring phase.
+
+### Phase 1 audit follow-up (2026-12-11)
+
+- Reviewed the new API handlers, caller-token flow, body parsing, grants/RLS, triggers, and setup instructions. The browser/server helpers use only the publishable key; farm profile writes are constrained to the authenticated user's row; role values are read from the database and cannot be supplied by the request; expert-case replay is scoped by farmer ID and idempotency key.
+- No clear code-level privilege escalation was found in the reviewed paths. Remaining Phase 1 work is material: the migration has not been applied or SQL-validated, Supabase is intentionally deferred, no account UI exists, and the app still uses local profile/case storage. Expert assignment/admin role operations are not implemented; the current expert-case endpoints only support farmer submission and participant reads.
+- `supabase` CLI and `psql` are not installed, and there is no project/database to validate the migration against. These are connection/validation gaps, not evidence that the database migration ran successfully.
+- Re-ran `npm run typecheck`, `npm run build`, and `git diff --check`: PASS. No unit/E2E tests or live cloud checks were run in this follow-up.
+
+## Phase 2 — Price graph/source (in progress)
+
+- Checked the official OGD/AGMARKNET catalog and API details. The catalog describes daily minimum, maximum, and modal mandi prices. The linked API details currently say the API for resource `9ef84268-d588-465a-a308-a864a43d0070` does not exist and provide a Request API action. No approved source key, provisioned endpoint, or historical file is available in the repo.
+- Added `backend/prices/contracts.ts` for validated daily observations, source provenance, query bounds, and malformed-row filtering/deduplication. No prices are synthesized.
+- Added `docs/PRICE_DATA_SOURCE.md` with source findings and the specific prerequisites to complete a live connection.
+- The chart still displays its clearly labeled illustrative soybean/Pune fixture. Phase 2 is not complete: no licensed/provisioned provider is connected, the graph does not yet plot source-backed daily min/max/modal observations, and no supported crop/market coverage has been confirmed.
+- Phase 1 Supabase activation remains deferred per the user's instruction; Phase 2's market-source work does not require activating Supabase first.
+
+## Backend directory organization (2026-12-11)
+
+- Moved backend API implementations, Supabase server helper/types/migration, and price contracts under `backend/`.
+- Kept `app/api/v1/*/route.ts` as small Next.js-required entrypoints that delegate into `backend/api/`.
+- Kept browser session/request helpers under `src/lib/backend/` because they are frontend-side integrations. Updated setup and architecture references.
+
+### Phase 2 cross-check (2026-12-11)
+
+- Rechecked the moved price contract and UI adapter: the contract is not yet consumed by a source provider, the market screen still calls the local illustrative fixture, and there is no live endpoint because OGD reports that the dataset API does not exist. Phase 2 remains incomplete and is not presented as live.
+- Confirmed the existing crop calendar's fixed soybean heading and fixed weekly dates were still present before Phase 3 work. The seven crop records have illustrative windows and are not suitable as reviewed calendar data.
+
+## Client fixes plan — Phase 3: Crop/location calendar (in progress)
+
+- Added `backend/calendar/contracts.ts` to validate source-backed, reviewer-approved windows, location scope, ordered dates, and validity years. `backend/calendar/catalog.ts` returns only exact crop/season/district matches, prefers a taluka-specific record over a district-level record, and rejects ambiguous or out-of-year records. The approved catalog is empty until content review.
+- Replaced the fixed soybean/week grid with crop, season, district, and taluka controls. Filters are reflected in the URL and default to the local farm profile. Unsupported or unreviewed combinations show an explicit no-data state; the calendar does not substitute another crop or location.
+- Added a follow-up SQL migration requiring validity periods on reviewed sowing windows and updated setup instructions to apply migrations in order.
+- Checked the Maharashtra Agriculture Department's 2024–25 district crop calendar as source material. It is too old to seed current 2026 guidance without expert review; no dates were copied into the active calendar.
+- This phase remains incomplete until a qualified agronomist reviews current records and launch coverage, and those records are loaded. The Supabase read connection is deferred with the rest of Supabase setup.
+- Verification: `npm run typecheck`, `npm run build`, `npm run i18n:check` (72 shared keys), and `git diff --check` pass. No unit/E2E tests or live data connection were run.
+
+### Phase 3 cross-check (2026-12-11)
+
+- Rechecked the route wiring, URL filters, current-year matching, empty catalog, follow-up SQL validity constraints, and migration instructions. The new screen no longer renders the former hardcoded soybean dates. It intentionally has no date result until the approved catalog receives current reviewed records.
+- Rebuilt after the Phase 3 implementation and the Phase 4 edits below; typecheck/build are passing. No calendar unit/E2E or database migration execution has been performed.
+
+## Client fixes plan — Phase 4: Fertilizer knowledge library (in progress)
+
+- Expanded the local library from four to ten trilingual, source-linked topics. Six drafts cover soil-test follow-up, vermicompost, green manuring, micronutrients, nutrient-source groups, and fertilizer product labels/quality.
+- Added category filters, search across detail and safety text, empty/error states, and per-topic review-status display. The schema can represent `reviewed` topics only when reviewer identity and review timestamp are present; drafts remain clearly marked.
+- Added `backend/fertilizer/contracts.ts` to validate the app model and map the existing database JSONB/content/source/reviewer columns into it. Added a migration for content shape, draft/review metadata consistency, and field-name audit logging.
+- Added `docs/FERTILIZER_CONTENT.md` with government/ICAR source links and review requirements. No quantities, product-specific dose, or crop-specific prescription was added.
+- All ten remain drafts. Agronomist review and native-speaker review of Marathi/Hindi are outstanding; Supabase is deferred, so no reviewed content has been published remotely.
+- Verification after Phase 4 edits: `npm run typecheck`, `npm run build`, `npm run i18n:check` (72 shared dictionary keys), and `git diff --check` pass. No unit/E2E tests or live database checks were run.
+
+### Phase 4 cross-check (2026-12-11)
+
+- Traced the fertilizer page through `listFertilizerTopics`, the Zod content contract, the ten local topic records, and the database mapper/migration. Category and search operate over the local records; each topic has en/mr/hi text and a source link, but the content is still locally bundled and none is marked reviewed.
+- Verified the review metadata rules agree across the app schema and SQL (`draft` has no reviewer/date; `reviewed` requires both), while public database reads exclude drafts. The second migration's audit trigger uses the audit function defined in the first migration and is ordered after it in setup instructions.
+- Remaining limitations: no live database read/publish connection, no editorial review evidence, and no agronomist or native-speaker sign-off. Source links provide starting references, not proof that each topic's content is approved for local recommendations.
+- Ran `npm run typecheck`, `npm run build`, `npm run i18n:check` (72 shared dictionary keys), and `git diff --check`; all passed before the Phase 5 changes below. No fertilizer-specific unit/E2E or SQL execution was performed.
+
+## Client fixes plan — Phase 5: Workflow integration (code complete; live integration pending)
+
+- Added existing-account email/password sign-in and sign-out. Public account creation is intentionally absent; setup docs say the project owner provisions accounts. Guest mode remains usable without Supabase.
+- Added user-scoped, device-local cloud-sync consent. Farm profile changes and new expert questions use protected APIs only when the signed-in user opts in. Uploading an existing local profile is a separate explicit action; local question drafts are not bulk-uploaded.
+- Prevented account-synced profiles and cases from being written into the shared guest profile/case storage. Sign-in, sign-out, and consent changes refresh the displayed account/device data; local-only records remain in device storage.
+- Wired profile and farmer-question screens to local-first persistence plus the authenticated API. Cases use UUID idempotency, remote cases merge with local drafts, and replies are displayed if the server returns them. UI text states there is no real expert dispatch.
+- Added expert/admin workspace route checks against the server-verified `/api/v1/me` role response when Supabase is configured. Without configuration, current workspaces continue as clearly labeled demos.
+- Added protected case workflow APIs: admin assignment only targets users with the database-assigned expert role; assigned experts can reply or close their cases. Added migration grants and a state consistency constraint; RLS still scopes case reads/updates. The configured workspace UI consumes these APIs. Admins enter an expert UUID; account/role administration remains owner-only SQL.
+- Added Zod validation tests for expert assignment and reply payloads, and an anonymous-request E2E check across case list/submit/assign/reply routes. Added an expert-role provisioning procedure to backend setup docs.
+- Cross-check found the auth trigger creates the profile row before farm profile updates, profile/case RLS constrains data to the signed-in user, and role assignment is not accepted from client profile fields. No Supabase project is configured, so server/database behavior cannot be integration-verified. Registration, password recovery, case notifications/dispatch, role-management UI, and content publishing remain outside this slice.
+- Phase 5 code is implemented. Operational acceptance remains pending a client-owned Supabase project, applying all migrations in order, and verifying live Auth/RLS and case assignment/reply behavior. Supabase setup remains deferred as previously instructed.
+- Verification after this Phase 5 implementation is recorded in the Phase 6 entry below. No production credentials are stored in the repository.
+
+## Client fixes plan — Phase 6: Release verification (local checks complete; external sign-off pending)
+
+- Cross-checked the Phase 3 calendar matcher, Phase 4 fertilizer contract/content, Phase 5 auth/case workflows, API adapters, SQL migration ordering, and the Vercel route adapters. Added unit coverage for price-row normalization, calendar ordering/location/taluka specificity, fertilizer database mapping, and expert request validation.
+- The full local suite passed: `npm run test` (18 tests), `npm run test:e2e` (10 Chromium scenarios, including WCAG 2.1 A/AA axe scan), `npm run test:smoke` (9 production-server checks covering routes, locale headings, responsive overflow at five widths, service worker/offline fallback, install prompt, disclosures, and accessibility settings), `npm run typecheck`, `npm run build`, `npm run i18n:check` (72 shared message keys), `npm run lint` (exit 0; 320 existing/style/type-quality warnings remain), and `npm audit` (0 vulnerabilities).
+- The first complete E2E run exposed a color-contrast violation and stale locale-dependent assertions; these were fixed. Running with two Playwright workers avoids dev-server overload that caused unrelated route timeouts at six workers. The final full E2E rerun passed.
+- SQL migrations were reviewed in order but not executed or parsed against Postgres: Supabase is intentionally deferred and there is no configured project. Therefore auth/RLS integration, new assignment/reply SQL privileges, actual user isolation, and source-table behavior still require live verification.
+- Release sign-off remains open: no Vercel preview was available to inspect, no real-device install/offline run or manual screen-reader review was done, and expert/native-speaker approval plus price/calendar source data are pending from the content owners. The code and local verification phase are complete; the app is not represented as production-integrated until these external checks are performed.
+- The user's Vercel screenshot confirms the two Supabase variable names are set for **Production**; the masked values and database readiness cannot be verified from the screenshot, and no Preview values/deployment were shown. Replaced actual Supabase values previously placed in `.env.example` with safe placeholders; keep real environment values in Vercel/local secret storage, not the example file.

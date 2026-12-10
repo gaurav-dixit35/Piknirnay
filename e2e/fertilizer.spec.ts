@@ -7,5 +7,5 @@ test('fertilizer screen clearly presents sourced draft education without doses',
   await page.getByRole('button', { name: /N, P आणि K म्हणजे काय/ }).click();
   await expect(page.getByRole('heading', { name: 'N, P आणि K म्हणजे काय?' })).toBeVisible();
   await expect(page.getByRole('link', { name: /स्थानिक तज्ज्ञांना विचारा/ })).toBeVisible();
-  await expect(page.getByText(/Reviewer: none/)).toBeVisible();
+  await expect(page.getByText(/पुनरावलोकनकर्ता: नाही/)).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FarmProfileSchema } from './schemas';
+import { ExpertCaseAssignmentSchema, ExpertCaseResponseSchema, FarmProfileSchema } from './schemas';
 import { getAdvice, getPrices, listCrops, listFertilizerTopics } from './api';
 
 describe('FarmProfileSchema', () => {
@@ -10,6 +10,20 @@ describe('FarmProfileSchema', () => {
   it('rejects invalid area and out-of-range pH instead of silently normalizing', () => {
     expect(FarmProfileSchema.safeParse({ area: 0, unit: 'guntha' }).success).toBe(false);
     expect(FarmProfileSchema.safeParse({ area: 1, unit: 'acres', ph: 10.1 }).success).toBe(false);
+  });
+});
+
+describe('expert workflow request schemas', () => {
+  it('requires a non-empty answer before marking a case answered', () => {
+    expect(ExpertCaseResponseSchema.safeParse({ status: 'answered', expertReply: 'Apply a local response.' }).success).toBe(true);
+    expect(ExpertCaseResponseSchema.safeParse({ status: 'answered', expertReply: '   ' }).success).toBe(false);
+    expect(ExpertCaseResponseSchema.safeParse({ status: 'answered' }).success).toBe(false);
+  });
+
+  it('accepts a UUID assignment and rejects malformed or client-added fields', () => {
+    expect(ExpertCaseAssignmentSchema.safeParse({ assignedExpertId: '550e8400-e29b-41d4-a716-446655440000' }).success).toBe(true);
+    expect(ExpertCaseAssignmentSchema.safeParse({ assignedExpertId: 'not-a-uuid' }).success).toBe(false);
+    expect(ExpertCaseAssignmentSchema.safeParse({ assignedExpertId: '550e8400-e29b-41d4-a716-446655440000', role: 'admin' }).success).toBe(false);
   });
 });
 

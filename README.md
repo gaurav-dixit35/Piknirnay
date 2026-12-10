@@ -13,20 +13,20 @@ npm install
 npm run dev
 ```
 
-## Vercel foundation and local data (Phase 1)
+## Vercel app and backend foundation
 
-The app uses Next.js App Router for Vercel deployment. The current UI remains a demonstration; the typed local data facade is being introduced and recommendation computation is not available yet.
+The app uses Next.js App Router for Vercel deployment. The current screens remain a demonstration. Phase 1 adds Supabase-backed Next.js Route Handlers and database migrations, but the screens are not yet connected to those endpoints and no Supabase project credentials are committed.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Build with `npm run build`; run production output with `npm start`. Run unit checks with `npm run test`, browser flows with `npm run test:e2e`, production smoke checks with `npm run test:smoke`, and locale key parity with `npm run i18n:check`. No database seed command exists. The superseded FastAPI scaffold is not used by the Vercel app.
+Build with `npm run build`; run production output with `npm start`. Run unit checks with `npm run test`, browser flows with `npm run test:e2e`, production smoke checks with `npm run test:smoke`, and locale key parity with `npm run i18n:check`. No sample/live database seed command exists. The superseded FastAPI scaffold is not used by the Vercel app.
 
 ### Environment variables
 
-The current demo does not consume environment variables. `.env.example` is a reminder to document a variable only after the corresponding integration exists. Do not add secrets to `NEXT_PUBLIC_*` values.
+Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in local `.env.local` and matching Vercel environments after creating the Supabase project and applying its migration. The publishable key is safe only alongside the migration's RLS policies and grants. Never place a secret/service-role key in `NEXT_PUBLIC_*` variables or client code. Follow [backend setup](docs/BACKEND_SETUP.md).
 
 Create a production build with `npm run build`; preview it with `npm run preview`. Next.js serves the App Router catch-all and the client-side React Router routes; nested routes were checked against a local production server.
 
@@ -41,7 +41,7 @@ Expert routes share the interactive sample case desk. Admin routes provide the s
 
 ## Data and persistence
 
-The configurable crop catalogue lives in `src/data/crops.ts`; interface translations live in `messages/` and `src/i18n/translations.ts`. Some records use IndexedDB through the typed facade; legacy UI preferences and demo state also use browser `localStorage`. The demonstration does not use a server, account system, OTP, live weather, live mandi prices, or a trained prediction model.
+The configurable crop catalogue lives in `src/data/crops.ts`; interface translations live in `messages/` and `src/i18n/translations.ts`. Some records use IndexedDB through the typed facade; legacy UI preferences and demo state also use browser `localStorage`. Remote API foundation exists, but the screens do not use it yet. User-facing sign-in, cross-device sync, expert dispatch, live weather, live mandi prices, and a trained prediction model are not connected.
 
 ## Deploy to Vercel
 

@@ -9,7 +9,7 @@ import { LocalizedText } from '../i18n/locale';
 type Period = '6 months' | '12 months';
 const defaults = { crop: 'soybean', market: 'Pune', period: '12 months' as Period };
 
-export default function MandiDataPage({ tr, season }: any) {
+export default function MandiDataPage({ tr }: any) {
   const [params, setParams] = useSearchParams();
   const crop = params.get('crop') ?? defaults.crop;
   const market = params.get('market') ?? defaults.market;
