@@ -18,7 +18,7 @@ export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html lang="mr">
+		<html lang="mr" suppressHydrationWarning>
 			<head>
 				<Script id="theme-init" strategy="beforeInteractive">
 					{
