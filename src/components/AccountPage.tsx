@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, Cloud, Eye, EyeOff, LockKeyhole, LogIn, LogOut, Upload } from 'lucide-react';
 import { getBackendSession, isBackendConfigured } from '../lib/backend/api-client';
 import { getSupabaseBrowserClient } from '../lib/backend/browser-client';
 import { hasCloudSyncConsent, setCloudSyncConsent } from '../lib/backend/cloud-consent';
 import { syncLocalFarmProfileToAccount } from '../lib/api';
 import { LocalizedText, useLocaleTranslator } from '../i18n/locale';
+import { safeWorkspaceReturnPath } from '../lib/backend/workspace-return';
 
 export default function AccountPage() {
   const translate = useLocaleTranslator();
   const translateRef = useRef(translate);
   translateRef.current = translate;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const returnTo = safeWorkspaceReturnPath(new URLSearchParams(location.search).get('next'));
   const configured = isBackendConfigured();
   const [session, setSession] = useState<Session | null>(null);
   const [backendReady, setBackendReady] = useState(false);
@@ -45,6 +49,10 @@ export default function AccountPage() {
     });
     return () => { mounted = false; subscription.unsubscribe(); };
   }, [configured]);
+
+  useEffect(() => {
+    if (session && returnTo) navigate(returnTo, { replace: true });
+  }, [session, returnTo, navigate]);
 
   const setConsent = (allowed: boolean) => {
     if (!session) return;
