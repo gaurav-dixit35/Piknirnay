@@ -48,7 +48,7 @@ export async function getWeather(input: { latitude: number; longitude: number; r
   if (!body?.data || typeof body.data !== 'object') throw new Error('WEATHER_PROVIDER_INVALID_RESPONSE');
   return body.data as {
     current: { observedAt: string; temperatureC: number; humidityPct: number; feelsLikeC: number; precipitationMm: number; windKmh: number; weatherCode: number };
-    daily: Array<{ date: string; minC: number; maxC: number; precipitationMm: number; weatherCode: number }>;
+    daily: Array<{ date: string; minC: number; maxC: number; precipitationProbabilityPct: number; weatherCode: number }>;
     timezone: string; source: string; sourceUrl: string; retrievedAt: string;
   };
 }

@@ -200,10 +200,19 @@
 
 ## Client follow-up — market, weather, fertilizer types and translation (2026-12-11)
 
-- Added a server-side weather provider adapter and `/api/v1/weather`. It uses the Open-Meteo customer API and only returns validated, normalized current conditions and seven-day forecast data. The weather UI now supports Baramati, Pune, Nashik, Solapur and Ahilyanagar, temperature and rainfall graphs, and source/update attribution. Fabricated fixed weather values were removed; missing provider configuration is shown honestly.
-- Live weather is **not active yet**: `OPEN_METEO_API_KEY` must be provisioned as a server-side Vercel variable under the correct paid plan and redeployed. A UI/API test covers unconfigured, bad-coordinate, mapped response and locale behavior.
+- Added a server-side weather provider adapter and `/api/v1/weather`. It initially used the Open-Meteo customer API; see the user-URL follow-up below for the final endpoint and fields.
+- Weather provider tests mock the upstream response and validate bad coordinates. They do not prove that the deployed Vercel function has successfully reached the live provider.
 - Added line, bar and area views for the existing clearly disclosed illustrative market sample. Added 7 fertilizer product-group cards, translated into Marathi and Hindi, with a Department of Fertilizers source. They classify products for learning and are not recommendations or doses.
 - Fixed two accessibility findings during the full browser run: the market chart now exposes a valid image role/label, and empty-state text has higher contrast.
 - Updated weather and graph labels with Marathi/Hindi translations and added Playwright coverage for market graph selection, fertilizer-group locales and weather empty state.
 - Verification: `npm run typecheck`, `npm run test` (22 tests), `npm run i18n:check` (72 JSON keys), `npm run build`, and `npm run test:smoke` (10 tests) passed. Targeted fertilizer/market E2E tests passed. The full Playwright run found two accessibility issues; both were fixed, and the axe accessibility suite passed on rerun (0 WCAG 2.1 A/AA findings).
 - Still blocked by external source prerequisites: the current OGD mandi resource reports that its API does not exist and requires an API request; there are no licensed price records in the repo. The market chart therefore remains demo-only. Crop-specific calendar records still need review. Native-speaker and agronomist sign-off remain open.
+
+### Weather endpoint follow-up (2026-12-11)
+
+- Updated the backend adapter to use the public Open-Meteo forecast endpoint and the field set from the URL supplied by the user: current temperature, humidity, apparent temperature, precipitation and wind; daily min/max temperatures and precipitation probability. Added weather codes for localized condition descriptions.
+- Added Mumbai with the exact supplied coordinates (`19.086115`, `72.85291`). Other location choices still use their own coordinates through the same endpoint.
+- Removed the API-key environment variable and key-required UI state. Added the correct rain-probability chart and seven-day percentages. The request is mocked in unit tests; a Vercel preview is still needed to verify an actual upstream request.
+- Open-Meteo's free endpoint is restricted to non-commercial use. If the deployed product is commercial, it needs a commercial plan and customer endpoint instead.
+- Follow-up verification: the updated request was exercised through a local production Next.js route against Open-Meteo for the supplied Mumbai coordinates. It returned `Asia/Kolkata`, current conditions, and seven daily records. `npm run test:smoke` passed all 11 checks, including the live-shape UI mock and localized unavailable state. `npm run test` passed 21 unit tests; typecheck, i18n check, production build, and targeted Biome lint passed.
+- Final cross-check found and fixed a timezone edge case: provider-local observation times are now normalized using Open-Meteo's UTC offset, and date-only forecast labels are parsed independently of the viewer's device timezone. The revised production route was rechecked against the live provider and returned all seven days. Final verification: `npm run build`, `npm run test:smoke` (11/11), `npm run test` (21), `npm run typecheck`, `npm run i18n:check`, targeted Biome lint, and `git diff --check` passed.

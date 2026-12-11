@@ -14,9 +14,7 @@ export async function getWeatherResponse(request: Request): Promise<Response> {
   try {
     const forecast = await fetchWeatherForecast(parsed.data.latitude, parsed.data.longitude);
     return Response.json({ data: forecast }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' } });
-  } catch (error) {
-    const code = error instanceof Error ? error.message : 'WEATHER_PROVIDER_ERROR';
-    if (code === 'WEATHER_PROVIDER_NOT_CONFIGURED') return Response.json({ error: code }, { status: 503 });
+  } catch {
     return Response.json({ error: 'WEATHER_PROVIDER_UNAVAILABLE' }, { status: 502 });
   }
 }

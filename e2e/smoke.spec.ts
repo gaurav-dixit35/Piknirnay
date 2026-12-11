@@ -68,16 +68,44 @@ test('Marathi and Hindi translations apply to headings across farmer screens', a
 
 test('weather view changes location, removes fabricated values, and localizes its unavailable state', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
-  await page.route('**/api/v1/weather**', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'WEATHER_PROVIDER_NOT_CONFIGURED' }) }));
+  await page.route('**/api/v1/weather**', route => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'WEATHER_PROVIDER_UNAVAILABLE' }) }));
   await page.goto('/farmer/weather');
   const language = page.locator('select.lang-select');
-  await expect(page.getByRole('heading', { name: 'Live weather is not connected yet' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Weather data could not be loaded' })).toBeVisible();
   await expect(page.getByText('29°')).toHaveCount(0);
+  await expect(page.getByRole('option', { name: 'Mumbai' })).toBeAttached();
   await page.getByRole('combobox', { name: 'Choose location' }).selectOption('nashik');
   await language.selectOption('mr');
-  await expect(page.getByRole('heading', { name: 'थेट हवामान अद्याप जोडलेले नाही' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'हवामानाची माहिती लोड झाली नाही' })).toBeVisible();
   await language.selectOption('hi');
-  await expect(page.getByRole('heading', { name: 'लाइव मौसम अभी जुड़ा नहीं है' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'मौसम की जानकारी लोड नहीं हो सकी' })).toBeVisible();
+});
+
+test('weather screen renders the provider forecast and rain-probability chart', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  const daily = Array.from({ length: 7 }, (_, index) => ({
+    date: `2026-12-${String(11 + index).padStart(2, '0')}`,
+    minC: 17 + index,
+    maxC: 28 + index,
+    precipitationProbabilityPct: index * 10,
+    weatherCode: index < 3 ? 1 : 61,
+  }));
+  await page.route('**/api/v1/weather**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ data: {
+      current: { observedAt: '2026-12-11T04:30:00.000Z', temperatureC: 29, humidityPct: 47, feelsLikeC: 30, precipitationMm: 0, windKmh: 8, weatherCode: 1 },
+      daily,
+      timezone: 'Asia/Kolkata', source: 'Open-Meteo', sourceUrl: 'https://open-meteo.com/', retrievedAt: '2026-12-11T10:00:00.000Z',
+    } }),
+  }));
+  await page.goto('/farmer/weather');
+  await expect(page.getByRole('heading', { name: 'Weather forecast' })).toBeVisible();
+  await expect(page.getByText('29°', { exact: true })).toBeVisible();
+  await expect(page.locator('.forecast-day')).toHaveCount(7);
+  await page.getByRole('button', { name: 'Rain chance' }).click();
+  await expect(page.getByRole('img', { name: 'Seven-day rain probability chart' })).toBeVisible();
+  await expect(page.getByText('Open-Meteo')).toBeVisible();
 });
 
 test('key layouts do not overflow at target phone, tablet and desktop widths', async ({ page }) => {
