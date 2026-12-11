@@ -16,6 +16,10 @@ test('market filters are reflected in URL and honest empty state', async ({ page
   await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
   await page.goto('/farmer/mandi?crop=soybean&market=Pune&period=12%20months');
   await expect(page.getByTestId('price-chart')).toBeVisible();
+  await page.getByRole('button', { name: 'Bar graph' }).click();
+  await expect(page.getByRole('button', { name: 'Bar graph' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Area graph' }).click();
+  await expect(page.getByRole('button', { name: 'Area graph' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('price-table-toggle').click();
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(13);
   await page.getByTestId('price-table-toggle').click();

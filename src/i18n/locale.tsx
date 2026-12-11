@@ -9,6 +9,21 @@ export type AppLocale = 'mr' | 'hi' | 'en';
 const LocaleContext = createContext<AppLocale>('mr');
 
 const staticDrafts: Record<string, { mr: string; hi: string }> = {
+  'LOCAL CONDITIONS': { mr: 'स्थानिक परिस्थिती', hi: 'स्थानीय स्थितियाँ' },
+  'CURRENT CONDITIONS': { mr: 'सध्याची परिस्थिती', hi: 'वर्तमान स्थितियाँ' },
+  'Seven-day forecast and current conditions for your selected area.': { mr: 'तुम्ही निवडलेल्या भागाचा सात दिवसांचा अंदाज आणि सध्याची परिस्थिती.', hi: 'आपके चुने हुए क्षेत्र का सात दिन का पूर्वानुमान और वर्तमान स्थिति।' },
+  'Choose location': { mr: 'स्थान निवडा', hi: 'स्थान चुनें' },
+  'Clear sky': { mr: 'निरभ्र आकाश', hi: 'साफ़ आसमान' }, 'Overcast': { mr: 'ढगाळ आकाश', hi: 'बादलों से ढका आसमान' },
+  'Fog': { mr: 'धुके', hi: 'कोहरा' }, 'Drizzle': { mr: 'रिमझिम पाऊस', hi: 'बूँदाबाँदी' }, 'Rain': { mr: 'पाऊस', hi: 'बारिश' }, 'Snow': { mr: 'बर्फवृष्टी', hi: 'बर्फ़बारी' }, 'Thunderstorm': { mr: 'मेघगर्जनेसह पाऊस', hi: 'गरज के साथ बारिश' }, 'Weather conditions': { mr: 'हवामानाची स्थिती', hi: 'मौसम की स्थिति' },
+  'Feels like': { mr: 'जाणवणारे तापमान', hi: 'महसूस होने वाला तापमान' }, 'Weather forecast': { mr: 'हवामानाचा अंदाज', hi: 'मौसम पूर्वानुमान' },
+  'Minimum': { mr: 'किमान', hi: 'न्यूनतम' }, 'Maximum': { mr: 'कमाल', hi: 'अधिकतम' }, 'Precipitation': { mr: 'पर्जन्य', hi: 'वर्षा' }, 'Copernicus data': { mr: 'Copernicus माहिती', hi: 'Copernicus डेटा' },
+  'Temperature': { mr: 'तापमान', hi: 'तापमान' }, 'Line graph': { mr: 'रेषा आलेख', hi: 'रेखा ग्राफ़' }, 'Bar graph': { mr: 'स्तंभ आलेख', hi: 'बार ग्राफ़' }, 'Area graph': { mr: 'क्षेत्र आलेख', hi: 'क्षेत्र ग्राफ़' },
+  'Chart view': { mr: 'आलेखाचा प्रकार', hi: 'चार्ट का प्रकार' }, 'Market graph type': { mr: 'बाजार आलेखाचा प्रकार', hi: 'मंडी ग्राफ़ का प्रकार' },
+  'Seven-day minimum and maximum temperature chart': { mr: 'सात दिवसांचा किमान आणि कमाल तापमान आलेख', hi: 'सात दिनों का न्यूनतम और अधिकतम तापमान चार्ट' }, 'Seven-day precipitation chart': { mr: 'सात दिवसांचा पर्जन्य आलेख', hi: 'सात दिनों का वर्षा चार्ट' },
+  'Live weather is not connected yet': { mr: 'थेट हवामान अद्याप जोडलेले नाही', hi: 'लाइव मौसम अभी जुड़ा नहीं है' },
+  'Add the server-side Open-Meteo commercial API key in Vercel as OPEN_METEO_API_KEY, then redeploy to enable forecasts.': { mr: 'हवामानाचा अंदाज सुरू करण्यासाठी Vercel मध्ये सर्व्हर-साइड Open-Meteo व्यावसायिक API की OPEN_METEO_API_KEY म्हणून जोडा आणि पुन्हा डिप्लॉय करा.', hi: 'पूर्वानुमान चालू करने के लिए Vercel में सर्वर-साइड Open-Meteo व्यावसायिक API key को OPEN_METEO_API_KEY नाम से जोड़ें और फिर से deploy करें।' },
+  'Weather data could not be loaded': { mr: 'हवामानाची माहिती लोड झाली नाही', hi: 'मौसम की जानकारी लोड नहीं हो सकी' }, 'Check your connection and try again later. No sample forecast is shown as live weather.': { mr: 'तुमचे इंटरनेट तपासा आणि नंतर पुन्हा प्रयत्न करा. नमुना अंदाजाला थेट हवामान म्हणून दाखवले जात नाही.', hi: 'अपना इंटरनेट जाँचें और बाद में फिर कोशिश करें। नमूना पूर्वानुमान को लाइव मौसम बताकर नहीं दिखाया जाता।' },
+  'Forecast values are estimates and can change.': { mr: 'अंदाजित मूल्ये बदलू शकतात.', hi: 'पूर्वानुमान के मान बदल सकते हैं।' }, 'Weather provider terms and attribution': { mr: 'हवामान सेवा अटी आणि श्रेय', hi: 'मौसम प्रदाता की शर्तें और श्रेय' }, 'Updated': { mr: 'अद्ययावत', hi: 'अपडेट किया गया' }, 'Retry': { mr: 'पुन्हा प्रयत्न करा', hi: 'फिर कोशिश करें' },
   'A CLEARER SEASON DECISION': { mr: 'हंगामाचा निर्णय अधिक स्पष्ट', hi: 'मौसम का निर्णय और स्पष्ट' },
   'A DIFFERENT KIND OF CROP ADVICE': { mr: 'वेगळ्या प्रकारचा पीक सल्ला', hi: 'एक अलग तरह की फ़सल सलाह' },
   'A GOOD PLACE TO START': { mr: 'सुरुवात करण्यासाठी चांगली जागा', hi: 'शुरुआत करने की अच्छी जगह' },

@@ -66,6 +66,20 @@ test('Marathi and Hindi translations apply to headings across farmer screens', a
   }
 });
 
+test('weather view changes location, removes fabricated values, and localizes its unavailable state', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pn-lang', JSON.stringify('en')));
+  await page.route('**/api/v1/weather**', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'WEATHER_PROVIDER_NOT_CONFIGURED' }) }));
+  await page.goto('/farmer/weather');
+  const language = page.locator('select.lang-select');
+  await expect(page.getByRole('heading', { name: 'Live weather is not connected yet' })).toBeVisible();
+  await expect(page.getByText('29°')).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Choose location' }).selectOption('nashik');
+  await language.selectOption('mr');
+  await expect(page.getByRole('heading', { name: 'थेट हवामान अद्याप जोडलेले नाही' })).toBeVisible();
+  await language.selectOption('hi');
+  await expect(page.getByRole('heading', { name: 'लाइव मौसम अभी जुड़ा नहीं है' })).toBeVisible();
+});
+
 test('key layouts do not overflow at target phone, tablet and desktop widths', async ({ page }) => {
   for (const width of [360, 390, 412, 768, 1280]) {
     await page.setViewportSize({ width, height: 850 });

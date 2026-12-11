@@ -38,9 +38,19 @@ export async function getPrices(input: { cropId: string; market: string; period?
     unit: 'INR/quintal', cropId: query.cropId, market: query.market,
   } as const;
 }
-export async function getWeather(input: { latitude: number; longitude: number }) {
-  WeatherQuerySchema.parse(input);
-  return { data: [], source: 'Weather adapter not configured', retrieved_at: now(), demo: false } as const;
+export async function getWeather(input: { latitude: number; longitude: number; retry?: number }) {
+  const query = WeatherQuerySchema.parse(input);
+  const params = new URLSearchParams({ latitude: String(query.latitude), longitude: String(query.longitude) });
+  if (input.retry) params.set('retry', String(input.retry));
+  const response = await fetch(`/api/v1/weather?${params}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+  const body = await response.json().catch(() => null) as { data?: unknown; error?: string } | null;
+  if (!response.ok) throw new Error(body?.error ?? 'WEATHER_PROVIDER_UNAVAILABLE');
+  if (!body?.data || typeof body.data !== 'object') throw new Error('WEATHER_PROVIDER_INVALID_RESPONSE');
+  return body.data as {
+    current: { observedAt: string; temperatureC: number; humidityPct: number; feelsLikeC: number; precipitationMm: number; windKmh: number; weatherCode: number };
+    daily: Array<{ date: string; minC: number; maxC: number; precipitationMm: number; weatherCode: number }>;
+    timezone: string; source: string; sourceUrl: string; retrievedAt: string;
+  };
 }
 async function getSyncSession() {
   const session = await getBackendSession();

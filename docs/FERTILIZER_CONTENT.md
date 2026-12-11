@@ -23,3 +23,7 @@ Topics are trilingual and searchable across titles, summaries, details, safety n
 - The contract allows `reviewed` only when the reviewer name and review timestamp are present. The database migration enforces the same relationship and audits fertilizer content changes by field name.
 - The content intentionally avoids product-specific application rates, fertilizer mixes, and crop-specific prescriptions. Label awareness is general and not a legal determination or product endorsement.
 - A Maharashtra agronomist must confirm local suitability and technical wording. Marathi and Hindi require native review before publication. Supabase has not been configured, and no content has been inserted into its tables.
+
+## Product group overview added (2026-12-11)
+
+The page also shows seven general product groups: nitrogen, phosphatic/potassic, complex, micronutrient, organic manure, biofertilizer, and fortified/water-soluble groups. Example labels include urea, SSP, MOP, NPK/NP, city compost, vermicompost, and Rhizobium/Azotobacter. This is a translated classification overview, not crop advice, endorsement, dose guidance, or proof that a specific product is currently registered. The group taxonomy is based on the Department of Fertilizers' published annual-report description of Fertilizer Control Order categories; a qualified agronomist and local-language reviewer still need to review it before production guidance.
