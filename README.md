@@ -58,4 +58,4 @@ Import this repository into Vercel or run the Vercel CLI from the project folder
 - A remote adapter can later replace the local facade under `src/lib/api/` without components making direct network calls.
 - Before a real pilot, validate the crop rules and data sources with local experts, build and test translations and voice flows with farmers, evaluate any prediction model against baselines, and define privacy, safety, and operational processes.
 
-To much
+To much to update
